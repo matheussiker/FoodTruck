@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.conuv.foodtruck.entity.ItemPedido;
 import br.com.conuv.foodtruck.entity.Pedido;
 import br.com.conuv.foodtruck.entity.Produto;
+import br.com.conuv.foodtruck.exception.DadosInvalidosException;
+import br.com.conuv.foodtruck.exception.RecursoNaoEncontradoException;
 import br.com.conuv.foodtruck.repository.PedidoRepository;
 import br.com.conuv.foodtruck.repository.ProdutoRepository;
 
@@ -35,14 +37,15 @@ public class ServicoPedidos {
     public Pedido buscarPorId(Long id) {
         return pedidoRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Pedido não encontrado"));
+                        new RecursoNaoEncontradoException(
+                                "Pedido não encontrado: " + id));
     }
 
     @Transactional
     public Pedido salvar(Pedido pedido) {
 
         if (pedido.getItens() == null || pedido.getItens().isEmpty()) {
-            throw new RuntimeException(
+            throw new DadosInvalidosException(
                     "O pedido precisa ter pelo menos um produto");
         }
 
@@ -55,19 +58,19 @@ public class ServicoPedidos {
 
             if (item.getQuantidade() == null ||
                     item.getQuantidade() <= 0) {
-                throw new RuntimeException("Quantidade inválida");
+                throw new DadosInvalidosException("Quantidade inválida");
             }
 
             if (item.getProduto() == null ||
                     item.getProduto().getId() == null) {
-                throw new RuntimeException("Produto inválido");
+                throw new DadosInvalidosException("Produto inválido");
             }
 
             Long produtoId = item.getProduto().getId();
 
             Produto produto = produtoRepository.findById(produtoId)
                     .orElseThrow(() ->
-                            new RuntimeException(
+                            new RecursoNaoEncontradoException(
                                     "Produto não encontrado: " + produtoId));
 
             item.setProduto(produto);
@@ -96,6 +99,11 @@ public class ServicoPedidos {
                 ? new ArrayList<>()
                 : new ArrayList<>(pedido.getItens());
 
+        if (novosItens.isEmpty()) {
+            throw new DadosInvalidosException(
+                    "O pedido precisa ter pelo menos um produto");
+        }
+
         existente.getItens().clear();
 
         BigDecimal total = BigDecimal.ZERO;
@@ -104,19 +112,19 @@ public class ServicoPedidos {
 
             if (item.getQuantidade() == null ||
                     item.getQuantidade() <= 0) {
-                throw new RuntimeException("Quantidade inválida");
+                throw new DadosInvalidosException("Quantidade inválida");
             }
 
             if (item.getProduto() == null ||
                     item.getProduto().getId() == null) {
-                throw new RuntimeException("Produto inválido");
+                throw new DadosInvalidosException("Produto inválido");
             }
 
             Long produtoId = item.getProduto().getId();
 
             Produto produto = produtoRepository.findById(produtoId)
                     .orElseThrow(() ->
-                            new RuntimeException(
+                            new RecursoNaoEncontradoException(
                                     "Produto não encontrado: " + produtoId));
 
             item.setProduto(produto);
@@ -136,7 +144,9 @@ public class ServicoPedidos {
     }
 
     public void excluir(Long id) {
+
         Pedido pedido = buscarPorId(id);
+
         pedidoRepository.delete(pedido);
     }
 }
