@@ -18,10 +18,21 @@
         <label class="form-label" for="produto-preco">Preço (R$)</label>
         <input id="produto-preco" class="form-control" type="number" name="price" min="0" step="0.01" [(ngModel)]="form.price" required>
       </div>
-      <div class="col-12 col-md-3">
-        <label class="form-label" for="produto-imagem">URL da imagem</label>
-        <input id="produto-imagem" class="form-control" type="url" name="image" [(ngModel)]="form.image" placeholder="https://...">
-      </div>
+	  <div class="col-12 col-md-3">
+	    <label class="form-label" for="produto-imagem">Imagem do produto</label>
+	    <input
+	      id="produto-imagem"
+	      class="form-control"
+	      type="file"
+	      accept="image/jpeg,image/png,image/webp"
+	      (change)="selecionarImagem($event)">
+	    <small class="text-muted">
+	      Selecione uma imagem JPG, PNG ou WEBP.
+	    </small>
+	    <small class="d-block text-muted" *ngIf="foodTruck.editingProduct()">
+	      Se não selecionar outra imagem, a atual será mantida.
+	    </small>
+	  </div>
       <div class="col-12">
         <label class="form-label" for="produto-descricao">Descrição</label>
         <textarea id="produto-descricao" class="form-control" name="description" rows="2" [(ngModel)]="form.description"></textarea>

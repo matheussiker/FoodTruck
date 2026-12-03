@@ -14,43 +14,61 @@ export class CheckoutModal {
   cpf = '';
   payment = 'Cartão';
   consumption = 'Local';
-  nome: String ="";
+  salvando = false;
 
   constructor(public foodTruck: FoodTruckService) {}
 
-  fechar() { this.foodTruck.checkoutOpen.set(false); }
+  fechar() {
+    this.foodTruck.checkoutOpen.set(false);
+  }
 
-  getTotal() { return this.foodTruck.getTotal(); }
+  getTotal() {
+    return this.foodTruck.getTotal();
+  }
 
-  confirmarPedido() {
+  async confirmarPedido() {
     if (!this.customer.trim()) {
       alert('Nome é obrigatório.');
       return;
     }
+
+    if (!this.cpf.trim()) {
+      alert('CPF é obrigatório.');
+      return;
+    }
+
     if (this.foodTruck.cart().length === 0) {
       alert('Seu carrinho está vazio.');
       this.fechar();
       return;
     }
 
-    const now = new Date();
-    this.foodTruck.addOrder({
-      customer: this.customer.trim(),
-      cpf: this.cpf,
-      payment: this.payment,
-      consumption: this.consumption,
-      products: [...this.foodTruck.cart()],
-      total: this.foodTruck.getTotal(),
-      date: now.toLocaleDateString('pt-BR'),
-      time: now.toLocaleTimeString('pt-BR')
-    });
+    if (this.salvando) {
+      return;
+    }
 
-    this.foodTruck.cart.set([]);
+    this.salvando = true;
+
+    const sucesso = await this.foodTruck.finalizarPedido(
+      this.customer.trim(),
+      this.cpf.trim(),
+      this.payment,
+      this.consumption
+    );
+
+    this.salvando = false;
+
+    if (!sucesso) {
+      return;
+    }
+
     this.customer = '';
     this.cpf = '';
     this.payment = 'Cartão';
     this.consumption = 'Local';
+
     this.foodTruck.checkoutOpen.set(false);
-    alert('Pedido finalizado!');
+
+    alert('Pedido finalizado com sucesso!');
   }
 }

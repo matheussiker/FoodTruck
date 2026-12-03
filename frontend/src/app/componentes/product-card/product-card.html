@@ -1,5 +1,8 @@
 <div class="product-card">
-  <img [src]="produto.image || 'https://placehold.co/600x400?text=Produto'" [alt]="produto.name" class="product-image">
+	<img
+	[src]="produto.image || 'assets/imagem-padrao.png'"
+	[alt]="produto.name"
+	class="product-image">
   <div class="product-content">
     <h3>{{ produto.name }}</h3>
     <p class="product-description">{{ produto.description }}</p>

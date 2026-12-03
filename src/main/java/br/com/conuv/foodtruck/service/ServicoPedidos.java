@@ -1,4 +1,3 @@
-
 package br.com.conuv.foodtruck.service;
 
 import java.math.BigDecimal;
@@ -95,6 +94,9 @@ public class ServicoPedidos {
         Pedido existente = buscarPorId(id);
 
         existente.setNomeCliente(pedido.getNomeCliente());
+        existente.setCpf(pedido.getCpf());
+        existente.setFormaPagamento(pedido.getFormaPagamento());
+        existente.setTipoConsumo(pedido.getTipoConsumo());
 
         List<ItemPedido> novosItens = pedido.getItens() == null
                 ? new ArrayList<>()
@@ -145,9 +147,7 @@ public class ServicoPedidos {
     }
 
     public void excluir(Long id) {
-
         Pedido pedido = buscarPorId(id);
-
         pedidoRepository.delete(pedido);
     }
 }

@@ -1,3 +1,4 @@
+
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,15 +13,28 @@ import { ProductCard } from '../product-card/product-card';
 })
 export class Menu {
   form = this.emptyForm();
+  selectedImage: File | null = null;
 
   constructor(public foodTruck: FoodTruckService) {}
 
   private emptyForm() {
-    return { name: '', price: 0, image: '', description: '', ingredients: '' };
+    return {
+      name: '',
+      price: 0,
+      image: '',
+      description: '',
+      ingredients: ''
+    };
+  }
+
+  selecionarImagem(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.selectedImage = input.files?.[0] || null;
   }
 
   novoProduto() {
     this.form = this.emptyForm();
+    this.selectedImage = null;
     this.foodTruck.openNewProduct();
   }
 
@@ -28,19 +42,35 @@ export class Menu {
     this.form = {
       name: produto.name,
       price: produto.price,
-      image: produto.image,
+      image: '',
       description: produto.description,
       ingredients: (produto.ingredients || []).join(', ')
     };
+
+    this.selectedImage = null;
     this.foodTruck.openEditProduct(produto);
   }
 
-  salvarProduto() {
-    if (!this.form.name.trim() || this.form.price < 0 || this.form.price === null || this.form.price === undefined) {
+  async salvarProduto() {
+    if (
+      !this.form.name.trim() ||
+      this.form.price < 0 ||
+      this.form.price === null ||
+      this.form.price === undefined
+    ) {
       alert('Informe o nome e um preço válido para o produto.');
       return;
     }
-    if (this.foodTruck.saveProduct(this.form)) this.form = this.emptyForm();
+
+    const salvo = await this.foodTruck.saveProduct(
+      this.form,
+      this.selectedImage
+    );
+
+    if (salvo) {
+      this.form = this.emptyForm();
+      this.selectedImage = null;
+    }
   }
 
   excluirProduto(produto: any) {
@@ -52,5 +82,6 @@ export class Menu {
   cancelarEdicao() {
     this.foodTruck.cancelProductForm();
     this.form = this.emptyForm();
+    this.selectedImage = null;
   }
 }

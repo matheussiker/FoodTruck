@@ -25,6 +25,12 @@ public class Pedido {
 
     private String nomeCliente;
 
+    private String cpf;
+
+    private String formaPagamento;
+
+    private String tipoConsumo;
+
     private LocalDateTime dataPedido;
 
     private String status;
@@ -57,6 +63,30 @@ public class Pedido {
 
     public void setNomeCliente(String nomeCliente) {
         this.nomeCliente = nomeCliente;
+    }
+
+    public String getCpf() {
+        return cpf;
+    }
+
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
+
+    public String getFormaPagamento() {
+        return formaPagamento;
+    }
+
+    public void setFormaPagamento(String formaPagamento) {
+        this.formaPagamento = formaPagamento;
+    }
+
+    public String getTipoConsumo() {
+        return tipoConsumo;
+    }
+
+    public void setTipoConsumo(String tipoConsumo) {
+        this.tipoConsumo = tipoConsumo;
     }
 
     public LocalDateTime getDataPedido() {

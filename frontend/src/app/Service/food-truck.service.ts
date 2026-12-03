@@ -1,81 +1,139 @@
+
 import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class FoodTruckService {
-  products = signal<any[]>([
-    {
-      name: 'X-Burger Artesanal',
-      price: 28.90,
-      image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1000',
-      description: 'Hambúrguer artesanal 180g, queijo cheddar, alface, tomate e molho especial',
-      ingredients: ['Queijo cheddar', 'Alface', 'Tomate', 'Molho especial']
-    },
-    {
-      name: 'X-Bacon Deluxe',
-      price: 32.90,
-      image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1000',
-      description: 'Hambúrguer 180g, bacon crocante, cheddar, cebola caramelizada e barbecue',
-      ingredients: ['Bacon', 'Cheddar', 'Cebola caramelizada', 'Barbecue']
-    },
-    {
-      name: 'Pizza Margherita',
-      price: 42.00,
-      image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1000',
-      description: 'Molho de tomate, mussarela de búfala, manjericão fresco e azeite',
-      ingredients: ['Mussarela', 'Manjericão', 'Azeite']
-    },
-    {
-      name: 'Pizza especial',
-      price: 45.00,
-      image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1000',
-      description: 'Molho de tomate, mussarela, pepperoni e orégano',
-      ingredients: ['Pepperoni', 'Mussarela', 'Orégano']
-    },
-    {
-      name: 'Batata Frita Suprema',
-      price: 15.00,
-      image: 'https://images.unsplash.com/photo-1576107232684-1279f390859f?q=80&w=1000',
-      description: 'Batatas fritas crocantes com temperos especiais e molhos à escolha',
-      ingredients: ['Cheddar', 'Bacon', 'Molho especial']
-    },
-    {
-      name: 'Batata Rústica',
-      price: 18.00,
-      image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=1000',
-      description: 'Batatas rústicas com casca, alecrim e parmesão',
-      ingredients: ['Alecrim', 'Parmesão']
-    }
-  ]);
 
+  private readonly apiUrl = '';
+
+  products = signal<any[]>([]);
   cart = signal<any[]>([]);
   orders = signal<any[]>([]);
-
   cartOpen = signal(false);
   ordersOpen = signal(false);
   checkoutOpen = signal(false);
   ingredientsOpen = signal(false);
-
   selectedProduct = signal<any>(null);
   productFormOpen = signal(false);
   editingProduct = signal<any>(null);
   removedIngredients = signal<string[]>([]);
 
-  constructor() {
-    // Mantém os produtos cadastrados pelo dono mesmo após atualizar a página.
+  constructor(private http: HttpClient) {
+    this.carregarProdutos();
+    this.carregarPedidos();
+  }
+
+  private converterProduto(produto: any) {
+    return {
+      id: produto.id,
+      name: produto.nome,
+      price: Number(produto.preco),
+      image: produto.imagemUrl || '',
+      imageKey: produto.imagem || '',
+      description: produto.descricao || '',
+      ingredients: produto.ingredientes || []
+    };
+  }
+
+  private converterPedido(pedido: any) {
+    const data = pedido.dataPedido
+      ? new Date(pedido.dataPedido)
+      : new Date();
+
+    return {
+      id: pedido.id,
+      customer: pedido.nomeCliente || '',
+      cpf: pedido.cpf || '',
+      payment: pedido.formaPagamento || 'Não informado',
+      consumption: pedido.tipoConsumo || 'Não informado',
+      products: (pedido.itens || []).map((item: any) => ({
+        id: item.produto?.id,
+        name: item.produto?.nome || 'Produto',
+        price: Number(item.precoUnitario || item.produto?.preco || 0),
+        quantity: item.quantidade,
+        removed: []
+      })),
+      total: Number(pedido.valorTotal || 0),
+      date: data.toLocaleDateString('pt-BR'),
+      time: data.toLocaleTimeString('pt-BR'),
+      status: pedido.status
+    };
+  }
+
+  async carregarProdutos() {
     try {
-      const saved = localStorage.getItem('street-food-truck-products');
-      if (saved) this.products.set(JSON.parse(saved));
+      const resposta = await firstValueFrom(
+        this.http.get<any[]>(`${this.apiUrl}/produtos`)
+      );
+
+      this.products.set(resposta.map(p => this.converterProduto(p)));
     } catch (error) {
-      console.warn('Não foi possível carregar os produtos salvos.', error);
+      console.error('Erro ao carregar produtos:', error);
+      alert('Não foi possível carregar os produtos.');
     }
   }
 
-  private saveProducts() {
+  async carregarPedidos() {
     try {
-      localStorage.setItem('street-food-truck-products', JSON.stringify(this.products()));
+      const resposta = await firstValueFrom(
+        this.http.get<any[]>(`${this.apiUrl}/pedidos`)
+      );
+
+      this.orders.set(resposta.map(p => this.converterPedido(p)));
     } catch (error) {
-      console.warn('Não foi possível salvar os produtos.', error);
+      console.error('Erro ao carregar pedidos:', error);
     }
+  }
+
+  
+  async finalizarPedido(
+    nomeCliente: string,
+    cpf: string,
+    formaPagamento: string,
+    tipoConsumo: string
+  ): Promise<boolean> {
+    try {
+      const pedido = {
+        nomeCliente,
+        cpf,
+        formaPagamento,
+        tipoConsumo,
+        itens: this.cart().map(item => ({
+          quantidade: item.quantity,
+          produto: {
+            id: item.id
+          }
+        }))
+      };
+
+      await firstValueFrom(
+        this.http.post(`${this.apiUrl}/pedidos`, pedido)
+      );
+
+      await this.carregarPedidos();
+
+      this.cart.set([]);
+
+      return true;
+
+    } catch (error) {
+      console.error('Erro ao finalizar pedido:', error);
+      alert('Não foi possível finalizar o pedido. Tente novamente.');
+      return false;
+    }
+  }
+
+  async enviarImagem(arquivo: File): Promise<string> {
+    const dados = new FormData();
+    dados.append('arquivo', arquivo);
+
+    const resposta: any = await firstValueFrom(
+      this.http.post(`${this.apiUrl}/imagens`, dados)
+    );
+
+    return resposta.chave;
   }
 
   openNewProduct() {
@@ -88,35 +146,85 @@ export class FoodTruckService {
     this.productFormOpen.set(true);
   }
 
-  saveProduct(data: any) {
-    const ingredients = Array.isArray(data.ingredients)
-      ? data.ingredients
-      : String(data.ingredients || '').split(',').map((item: string) => item.trim()).filter(Boolean);
-    const product = {
-      name: String(data.name || '').trim(),
-      price: Number(data.price),
-      image: String(data.image || '').trim(),
-      description: String(data.description || '').trim(),
-      ingredients
-    };
+  async saveProduct(data: any, arquivo?: File | null): Promise<boolean> {
+    try {
+      const editing = this.editingProduct();
 
-    if (!product.name || !Number.isFinite(product.price) || product.price < 0) return false;
+      const ingredients = Array.isArray(data.ingredients)
+        ? data.ingredients
+        : String(data.ingredients || '')
+            .split(',')
+            .map((item: string) => item.trim())
+            .filter(Boolean);
 
-    const editing = this.editingProduct();
-    if (editing) {
-      this.products.update(list => list.map(p => (p === editing ? { ...p, ...product } : p)));
-    } else {
-      this.products.update(list => [...list, product]);
+      let imagem = editing?.imageKey || '';
+
+      if (arquivo) {
+        imagem = await this.enviarImagem(arquivo);
+      }
+
+      const produto = {
+        nome: String(data.name || '').trim(),
+        descricao: String(data.description || '').trim(),
+        preco: Number(data.price),
+        imagem,
+        ingredientes: ingredients
+      };
+
+      if (!produto.nome || !Number.isFinite(produto.preco) || produto.preco < 0) {
+        alert('Informe um nome e um preço válido.');
+        return false;
+      }
+
+      let resposta: any;
+
+      if (editing) {
+        resposta = await firstValueFrom(
+          this.http.put(
+            `${this.apiUrl}/produtos/${editing.id}`,
+            produto
+          )
+        );
+      } else {
+        resposta = await firstValueFrom(
+          this.http.post(`${this.apiUrl}/produtos`, produto)
+        );
+      }
+
+      const produtoAtualizado = this.converterProduto(resposta);
+
+      if (editing) {
+        this.products.update(lista =>
+          lista.map(p => p.id === editing.id ? produtoAtualizado : p)
+        );
+      } else {
+        this.products.update(lista => [...lista, produtoAtualizado]);
+      }
+
+      this.cancelProductForm();
+      return true;
+
+    } catch (error) {
+      console.error('Erro ao salvar produto:', error);
+      alert('Não foi possível salvar o produto. Verifique a conexão com a API.');
+      return false;
     }
-
-    this.saveProducts();
-    this.cancelProductForm();
-    return true;
   }
 
-  deleteProduct(product: any) {
-    this.products.update(list => list.filter(p => p !== product));
-    this.saveProducts();
+  async deleteProduct(product: any) {
+    try {
+      await firstValueFrom(
+        this.http.delete(`${this.apiUrl}/produtos/${product.id}`)
+      );
+
+      this.products.update(lista =>
+        lista.filter(p => p.id !== product.id)
+      );
+
+    } catch (error) {
+      console.error('Erro ao excluir produto:', error);
+      alert('Não foi possível excluir o produto.');
+    }
   }
 
   cancelProductForm() {
@@ -130,29 +238,44 @@ export class FoodTruckService {
 
     this.cart.update(cart => {
       const index = cart.findIndex(item =>
-        item.name === product.name && JSON.stringify(item.removed) === key
+        item.id === product.id &&
+        JSON.stringify(item.removed) === key
       );
+
       if (index >= 0) {
-        return cart.map((item, i) => (i === index ? { ...item, quantity: item.quantity + 1 } : item));
+        return cart.map((item, i) =>
+          i === index
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
       }
+
       return [...cart, { ...product, quantity: 1, removed }];
     });
+
     product.removed = [];
   }
 
   increase(index: number) {
     this.cart.update(cart =>
-      cart.map((item, i) => (i === index ? { ...item, quantity: item.quantity + 1 } : item))
+      cart.map((item, i) =>
+        i === index ? { ...item, quantity: item.quantity + 1 } : item
+      )
     );
   }
 
   decrease(index: number) {
     this.cart.update(cart => {
       const item = cart[index];
+
       if (!item) return cart;
+
       if (item.quantity > 1) {
-        return cart.map((it, i) => (i === index ? { ...it, quantity: it.quantity - 1 } : it));
+        return cart.map((it, i) =>
+          i === index ? { ...it, quantity: it.quantity - 1 } : it
+        );
       }
+
       return cart.filter((_, i) => i !== index);
     });
   }
@@ -162,11 +285,15 @@ export class FoodTruckService {
   }
 
   getTotal(): number {
-    return this.cart().reduce((total, item) => total + item.price * item.quantity, 0);
+    return this.cart().reduce(
+      (total, item) => total + item.price * item.quantity, 0
+    );
   }
 
   getCount(): number {
-    return this.cart().reduce((count, item) => count + item.quantity, 0);
+    return this.cart().reduce(
+      (count, item) => count + item.quantity, 0
+    );
   }
 
   openIngredients(product: any) {
@@ -177,18 +304,21 @@ export class FoodTruckService {
 
   toggleIngredient(ingredient: string, checked: boolean) {
     this.removedIngredients.update(list => {
-      if (checked) return list.includes(ingredient) ? list : [...list, ingredient];
+      if (checked) {
+        return list.includes(ingredient) ? list : [...list, ingredient];
+      }
+
       return list.filter(item => item !== ingredient);
     });
   }
 
   confirmIngredients() {
     const product = this.selectedProduct();
-    if (product) product.removed = [...this.removedIngredients()];
-    this.ingredientsOpen.set(false);
-  }
 
-  addOrder(order: any) {
-    this.orders.update(list => [...list, order]);
+    if (product) {
+      product.removed = [...this.removedIngredients()];
+    }
+
+    this.ingredientsOpen.set(false);
   }
 }

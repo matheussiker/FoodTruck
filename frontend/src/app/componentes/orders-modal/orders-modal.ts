@@ -11,15 +11,32 @@ import { FoodTruckService } from '../../Service/food-truck.service';
 })
 export class OrdersModal {
   filtro = 'recent';
+
   constructor(public foodTruck: FoodTruckService) {}
 
   get orders() {
     const sorted = [...this.foodTruck.orders()];
-    if (this.filtro === 'recent') sorted.reverse();
-    if (this.filtro === 'az') sorted.sort((a, b) => a.customer.localeCompare(b.customer));
-    if (this.filtro === 'payment') sorted.sort((a, b) => a.payment.localeCompare(b.payment));
+
+    if (this.filtro === 'recent') {
+      sorted.reverse();
+    }
+
+    if (this.filtro === 'az') {
+      sorted.sort((a, b) =>
+        a.customer.localeCompare(b.customer)
+      );
+    }
+
+    if (this.filtro === 'payment') {
+      sorted.sort((a, b) =>
+        a.payment.localeCompare(b.payment)
+      );
+    }
+
     return sorted;
   }
 
-  closeOrders() { this.foodTruck.ordersOpen.set(false); }
+  closeOrders() {
+    this.foodTruck.ordersOpen.set(false);
+  }
 }
