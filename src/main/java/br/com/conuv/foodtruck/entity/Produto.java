@@ -1,4 +1,3 @@
-
 package br.com.conuv.foodtruck.entity;
 
 import java.math.BigDecimal;

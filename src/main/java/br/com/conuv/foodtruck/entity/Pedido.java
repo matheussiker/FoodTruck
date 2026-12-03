@@ -1,13 +1,18 @@
-
 package br.com.conuv.foodtruck.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -19,11 +24,27 @@ public class Pedido {
     private Long id;
 
     private String nomeCliente;
+
     private LocalDateTime dataPedido;
+
     private String status;
+
     private BigDecimal valorTotal;
 
+    @OneToMany(
+        mappedBy = "pedido",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    @JsonManagedReference
+    private List<ItemPedido> itens = new ArrayList<>();
+
     public Pedido() {
+    }
+
+    public void adicionarItem(ItemPedido item) {
+        itens.add(item);
+        item.setPedido(this);
     }
 
     public Long getId() {
@@ -60,5 +81,13 @@ public class Pedido {
 
     public void setValorTotal(BigDecimal valorTotal) {
         this.valorTotal = valorTotal;
+    }
+
+    public List<ItemPedido> getItens() {
+        return itens;
+    }
+
+    public void setItens(List<ItemPedido> itens) {
+        this.itens = itens;
     }
 }
