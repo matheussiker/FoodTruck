@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.conuv.foodtruck.entity.ComposicaoProduto;
+import br.com.conuv.foodtruck.dto.ComposicaoProdutoDTO;
 import br.com.conuv.foodtruck.service.ServicoComposicaoProdutos;
 
 @RestController
@@ -28,26 +28,25 @@ public class ComposicaoProdutoController {
     }
 
     @GetMapping
-    public List<ComposicaoProduto> listar(@PathVariable Long produtoId) {
+    public List<ComposicaoProdutoDTO> listar(
+            @PathVariable Long produtoId) {
         return servicoComposicao.listarPorProduto(produtoId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ComposicaoProduto adicionar(
+    public ComposicaoProdutoDTO adicionar(
             @PathVariable Long produtoId,
             @RequestParam Long ingredienteId,
             @RequestParam BigDecimal quantidadeUtilizada) {
-
         return servicoComposicao.adicionar(
-                produtoId,
-                ingredienteId,
-                quantidadeUtilizada);
+                produtoId, ingredienteId, quantidadeUtilizada);
     }
 
     @DeleteMapping("/{composicaoId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(@PathVariable Long composicaoId) {
+    public void remover(
+            @PathVariable Long composicaoId) {
         servicoComposicao.remover(composicaoId);
     }
 }

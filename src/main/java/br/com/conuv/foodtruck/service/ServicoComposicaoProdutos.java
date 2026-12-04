@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.conuv.foodtruck.dto.ComposicaoProdutoDTO;
 import br.com.conuv.foodtruck.entity.ComposicaoProduto;
 import br.com.conuv.foodtruck.entity.Ingrediente;
 import br.com.conuv.foodtruck.entity.Produto;
@@ -31,16 +32,21 @@ public class ServicoComposicaoProdutos {
         this.ingredienteRepository = ingredienteRepository;
     }
 
-    public List<ComposicaoProduto> listarPorProduto(Long produtoId) {
+    @Transactional(readOnly = true)
+    public List<ComposicaoProdutoDTO> listarPorProduto(Long produtoId) {
+
         if (!produtoRepository.existsById(produtoId)) {
             throw new RecursoNaoEncontradoException("Produto não encontrado");
         }
 
-        return composicaoRepository.findByProdutoId(produtoId);
+        return composicaoRepository.findByProdutoId(produtoId)
+                .stream()
+                .map(this::converterParaDTO)
+                .toList();
     }
 
     @Transactional
-    public ComposicaoProduto adicionar(
+    public ComposicaoProdutoDTO adicionar(
             Long produtoId,
             Long ingredienteId,
             BigDecimal quantidadeUtilizada) {
@@ -52,12 +58,12 @@ public class ServicoComposicaoProdutos {
         }
 
         Produto produto = produtoRepository.findById(produtoId)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException("Produto não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Produto não encontrado"));
 
         Ingrediente ingrediente = ingredienteRepository.findById(ingredienteId)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException("Ingrediente não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Ingrediente não encontrado"));
 
         boolean jaExiste = composicaoRepository.findByProdutoId(produtoId)
                 .stream()
@@ -74,15 +80,31 @@ public class ServicoComposicaoProdutos {
         composicao.setIngrediente(ingrediente);
         composicao.setQuantidadeUtilizada(quantidadeUtilizada);
 
-        return composicaoRepository.save(composicao);
+        ComposicaoProduto composicaoSalva =
+                composicaoRepository.save(composicao);
+
+        return converterParaDTO(composicaoSalva);
     }
 
     @Transactional
     public void remover(Long composicaoId) {
+
         ComposicaoProduto composicao = composicaoRepository.findById(composicaoId)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException("Composição não encontrada"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Composição não encontrada"));
 
         composicaoRepository.delete(composicao);
+    }
+
+    private ComposicaoProdutoDTO converterParaDTO(ComposicaoProduto composicao) {
+
+        return new ComposicaoProdutoDTO(
+                composicao.getId(),
+                composicao.getProduto().getId(),
+                composicao.getProduto().getNome(),
+                composicao.getIngrediente().getId(),
+                composicao.getIngrediente().getNome(),
+                composicao.getIngrediente().getUnidadeMedida(),
+                composicao.getQuantidadeUtilizada());
     }
 }
