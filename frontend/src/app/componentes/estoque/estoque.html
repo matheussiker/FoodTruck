@@ -1,0 +1,528 @@
+
+<section class="estoque-container container-fluid py-4">
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="mb-1">Gerenciamento de Estoque</h2>
+      <p class="text-muted mb-0">
+        Gerencie os ingredientes, a composição dos produtos e as movimentações.
+      </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body py-2 px-3">
+          <small class="text-muted d-block">Ingredientes cadastrados</small>
+          <strong class="fs-4">{{ foodTruck.ingredients().length }}</strong>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body py-2 px-3">
+          <small class="text-muted d-block">Estoque baixo</small>
+          <strong class="fs-4 text-danger">{{ quantidadeEstoqueBaixo }}</strong>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body py-2 px-3">
+          <small class="text-muted d-block">Movimentações</small>
+          <strong class="fs-4">{{ quantidadeMovimentacoes }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+      <button
+        type="button"
+        class="nav-link"
+        [class.active]="abaAtiva === 'ingredientes'"
+        (click)="abaAtiva = 'ingredientes'">
+        Ingredientes
+      </button>
+    </li>
+
+    <li class="nav-item">
+      <button
+        type="button"
+        class="nav-link"
+        [class.active]="abaAtiva === 'composicao'"
+        (click)="abaAtiva = 'composicao'">
+        Composição dos produtos
+      </button>
+    </li>
+
+    <li class="nav-item">
+      <button
+        type="button"
+        class="nav-link"
+        [class.active]="abaAtiva === 'movimentacoes'"
+        (click)="abaAtiva = 'movimentacoes'">
+        Movimentações
+      </button>
+    </li>
+  </ul>
+
+  @if (abaAtiva === 'ingredientes') {
+    <div class="row g-4">
+
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+
+            <h3 class="h5 mb-4">
+              {{ ingredienteEditando ? 'Editar ingrediente' : 'Cadastrar ingrediente' }}
+            </h3>
+
+            <form (ngSubmit)="salvarIngrediente()">
+
+              <div class="mb-3">
+                <label for="nomeIngrediente" class="form-label">
+                  Nome do ingrediente
+                </label>
+
+                <input
+                  id="nomeIngrediente"
+                  type="text"
+                  class="form-control"
+                  name="nome"
+                  [(ngModel)]="ingrediente.nome"
+                  placeholder="Ex.: Carne, Queijo, Pão"
+                  required>
+              </div>
+
+              <div class="mb-3">
+                <label for="unidadeMedida" class="form-label">
+                  Unidade de medida
+                </label>
+
+                <select
+                  id="unidadeMedida"
+                  class="form-select"
+                  name="unidadeMedida"
+                  [(ngModel)]="ingrediente.unidadeMedida">
+
+                  <option value="UN">Unidade (UN)</option>
+                  <option value="KG">Quilograma (KG)</option>
+                  <option value="G">Grama (G)</option>
+                  <option value="L">Litro (L)</option>
+                  <option value="ML">Mililitro (ML)</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="quantidadeDisponivel" class="form-label">
+                  Quantidade disponível
+                </label>
+
+                <input
+                  id="quantidadeDisponivel"
+                  type="number"
+                  class="form-control"
+                  name="quantidadeDisponivel"
+                  [(ngModel)]="ingrediente.quantidadeDisponivel"
+                  min="0"
+                  step="0.01"
+                  required>
+              </div>
+
+              <div class="mb-4">
+                <label for="estoqueMinimo" class="form-label">
+                  Estoque mínimo
+                </label>
+
+                <input
+                  id="estoqueMinimo"
+                  type="number"
+                  class="form-control"
+                  name="estoqueMinimo"
+                  [(ngModel)]="ingrediente.estoqueMinimo"
+                  min="0"
+                  step="0.01"
+                  required>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+
+                <button type="submit" class="btn btn-dark">
+                  {{ ingredienteEditando ? 'Atualizar ingrediente' : 'Cadastrar ingrediente' }}
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="novoIngrediente()">
+                  {{ ingredienteEditando ? 'Cancelar' : 'Limpar' }}
+                </button>
+
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-8">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+
+            <h3 class="h5 mb-4">Ingredientes cadastrados</h3>
+
+            @if (foodTruck.ingredients().length === 0) {
+              <div class="alert alert-light text-center mb-0">
+                Nenhum ingrediente cadastrado.
+              </div>
+            } @else {
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+
+                  <thead class="table-light">
+                    <tr>
+                      <th>Ingrediente</th>
+                      <th>Unidade</th>
+                      <th>Disponível</th>
+                      <th>Mínimo</th>
+                      <th>Situação</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (item of foodTruck.ingredients(); track item.id) {
+                      <tr>
+                        <td class="fw-semibold">{{ item.nome }}</td>
+
+                        <td>{{ item.unidadeMedida }}</td>
+
+                        <td>{{ item.quantidadeDisponivel }}</td>
+
+                        <td>{{ item.estoqueMinimo }}</td>
+
+                        <td>
+                          @if (estaComEstoqueBaixo(item)) {
+                            <span class="badge bg-danger">
+                              Estoque baixo
+                            </span>
+                          } @else {
+                            <span class="badge bg-success">
+                              Normal
+                            </span>
+                          }
+                        </td>
+
+                        <td>
+                          <div class="d-flex gap-2">
+
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-primary"
+                              (click)="editarIngrediente(item)">
+                              Editar
+                            </button>
+
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              (click)="excluirIngrediente(item.id)">
+                              Excluir
+                            </button>
+
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+
+                </table>
+              </div>
+            }
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  }
+
+  @if (abaAtiva === 'composicao') {
+    <div class="row g-4">
+
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+
+            <h3 class="h5 mb-4">Composição dos produtos</h3>
+
+            <div class="mb-3">
+              <label for="produtoComposicao" class="form-label">
+                Selecione o produto
+              </label>
+
+              <select
+                id="produtoComposicao"
+                class="form-select"
+                [ngModel]="produtoSelecionadoId || ''"
+                (ngModelChange)="selecionarProduto($event)"
+                name="produtoComposicao">
+
+                <option value="">Selecione um produto</option>
+
+                @for (produto of foodTruck.products(); track produto.id) {
+                  <option [value]="produto.id">
+                    {{ produto.name }}
+                  </option>
+                }
+
+              </select>
+            </div>
+
+            @if (produtoSelecionadoId) {
+
+              <div class="mb-3">
+                <label for="ingredienteComposicao" class="form-label">
+                  Ingrediente
+                </label>
+
+                <select
+                  id="ingredienteComposicao"
+                  class="form-select"
+                  [(ngModel)]="ingredienteSelecionadoId"
+                  name="ingredienteComposicao">
+
+                  <option [ngValue]="null">Selecione um ingrediente</option>
+
+                  @for (item of foodTruck.ingredients(); track item.id) {
+                    <option [ngValue]="item.id">
+                      {{ item.nome }} ({{ item.unidadeMedida }})
+                    </option>
+                  }
+
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="quantidadeUtilizada" class="form-label">
+                  Quantidade utilizada
+                </label>
+
+                <input
+                  id="quantidadeUtilizada"
+                  type="number"
+                  class="form-control"
+                  name="quantidadeUtilizada"
+                  [(ngModel)]="quantidadeUtilizada"
+                  min="0.01"
+                  step="0.01">
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-dark w-100"
+                (click)="adicionarIngredienteComposicao()">
+                + Adicionar à composição
+              </button>
+
+            }
+
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-8">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+
+            <h3 class="h5 mb-4">Ingredientes utilizados</h3>
+
+            @if (!produtoSelecionadoId) {
+              <div class="alert alert-light text-center mb-0">
+                Selecione um produto para visualizar sua composição.
+              </div>
+            } @else if (foodTruck.composicoes().length === 0) {
+              <div class="alert alert-light text-center mb-0">
+                Este produto ainda não possui ingredientes cadastrados.
+              </div>
+            } @else {
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+
+                  <thead class="table-light">
+                    <tr>
+                      <th>Ingrediente</th>
+                      <th>Quantidade utilizada</th>
+                      <th>Unidade</th>
+                      <th>Ação</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (item of foodTruck.composicoes(); track item.id) {
+                      <tr>
+                        <td class="fw-semibold">{{ item.ingredienteNome }}</td>
+
+                        <td>{{ item.quantidadeUtilizada }}</td>
+
+                        <td>{{ item.unidadeMedida }}</td>
+
+                        <td>
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            (click)="removerIngredienteComposicao(item.id)">
+                            Remover
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+
+                </table>
+              </div>
+            }
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  }
+
+  @if (abaAtiva === 'movimentacoes') {
+    <div class="row g-3 mb-4">
+
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <small class="text-muted d-block">Total de movimentações</small>
+            <strong class="fs-3">{{ quantidadeMovimentacoes }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <small class="text-muted d-block">Saídas por pedidos</small>
+            <strong class="fs-3 text-danger">{{ quantidadeSaidas }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <small class="text-muted d-block">Estornos</small>
+            <strong class="fs-3 text-success">{{ quantidadeEstornos }}</strong>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <h3 class="h5 mb-1">Histórico de movimentações</h3>
+            <p class="text-muted mb-0">
+              Consulte as entradas e saídas registradas no estoque.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-outline-dark"
+            (click)="atualizarMovimentacoes()">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Atualizar histórico
+          </button>
+        </div>
+
+        @if (foodTruck.movimentacoes().length === 0) {
+          <div class="alert alert-light text-center mb-0">
+            Nenhuma movimentação registrada até o momento.
+          </div>
+        } @else {
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+
+              <thead class="table-light">
+                <tr>
+                  <th>Data e hora</th>
+                  <th>Ingrediente</th>
+                  <th>Pedido</th>
+                  <th>Tipo</th>
+                  <th>Quantidade</th>
+                  <th>Situação</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (item of foodTruck.movimentacoes(); track item.id) {
+                  <tr>
+                    <td class="text-nowrap">
+                      {{ formatarData(item.dataMovimentacao) }}
+                    </td>
+
+                    <td class="fw-semibold">
+                      {{ item.ingredienteNome }}
+                    </td>
+
+                    <td>
+                      @if (item.pedidoId) {
+                        #{{ item.pedidoId }}
+                      } @else {
+                        -
+                      }
+                    </td>
+
+                    <td>
+                      @if (item.tipo === 'SAIDA') {
+                        <span class="badge bg-danger">
+                          Saída
+                        </span>
+                      } @else if (item.tipo === 'ESTORNO') {
+                        <span class="badge bg-success">
+                          Estorno
+                        </span>
+                      } @else {
+                        <span class="badge bg-secondary">
+                          {{ item.tipo }}
+                        </span>
+                      }
+                    </td>
+
+                    <td class="text-nowrap">
+                      {{ item.quantidade }} {{ item.unidadeMedida }}
+                    </td>
+
+                    <td>
+                      @if (item.estornada) {
+                        <span class="badge bg-warning text-dark">
+                          Estornada
+                        </span>
+                      } @else {
+                        <span class="badge bg-success">
+                          Registrada
+                        </span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+
+            </table>
+          </div>
+        }
+
+      </div>
+    </div>
+  }
+
+</section>

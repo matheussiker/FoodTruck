@@ -1,0 +1,160 @@
+
+.painel-alertas {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 24px;
+}
+
+.painel-alertas-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.painel-alertas-cabecalho h2 {
+  margin: 0 0 8px;
+  font-size: 25px;
+}
+
+.painel-alertas-cabecalho p {
+  margin: 0;
+  color: #777;
+}
+
+.contador-alertas {
+  background: #fff0d6;
+  color: #a65c00;
+  padding: 10px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lista-alertas {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.alerta-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid #f0c36d;
+  border-left: 5px solid #e69b21;
+  border-radius: 10px;
+  background: #fffaf0;
+}
+
+.alerta-visualizado {
+  border-color: #ddd;
+  border-left-color: #999;
+  background: #f8f8f8;
+}
+
+.alerta-informacoes {
+  flex: 1;
+}
+
+.alerta-titulo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.alerta-titulo h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.alerta-status {
+  background: #ffe3ad;
+  color: #965600;
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.alerta-status.visualizado {
+  background: #e5e5e5;
+  color: #555;
+}
+
+.alerta-informacoes p {
+  margin: 12px 0;
+  color: #555;
+}
+
+.alerta-quantidades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.alerta-informacoes small {
+  color: #888;
+}
+
+.botao-visualizado,
+.botao-atualizar-alertas {
+  border: none;
+  border-radius: 7px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.botao-visualizado {
+  background: #292929;
+  color: white;
+}
+
+.botao-visualizado:hover {
+  background: #444;
+}
+
+.botao-atualizar-alertas {
+  margin-top: 20px;
+  background: #e9e9e9;
+  color: #333;
+}
+
+.botao-atualizar-alertas:hover {
+  background: #d9d9d9;
+}
+
+.alertas-vazios {
+  text-align: center;
+  padding: 45px 20px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  color: #777;
+}
+
+.alertas-vazios h3 {
+  color: #333;
+}
+
+@media (max-width: 650px) {
+  .painel-alertas {
+    padding: 15px;
+  }
+
+  .painel-alertas-cabecalho,
+  .alerta-item {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .botao-visualizado {
+    width: 100%;
+  }
+}

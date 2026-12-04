@@ -21,13 +21,16 @@ public class ServicoPedidos {
 
     private final PedidoRepository pedidoRepository;
     private final ProdutoRepository produtoRepository;
+    private final ServicoEstoque servicoEstoque;
 
     public ServicoPedidos(
             PedidoRepository pedidoRepository,
-            ProdutoRepository produtoRepository) {
+            ProdutoRepository produtoRepository,
+            ServicoEstoque servicoEstoque) {
 
         this.pedidoRepository = pedidoRepository;
         this.produtoRepository = produtoRepository;
+        this.servicoEstoque = servicoEstoque;
     }
 
     public List<Pedido> listarTodos() {
@@ -85,18 +88,17 @@ public class ServicoPedidos {
 
         pedido.setValorTotal(total);
 
-        return pedidoRepository.save(pedido);
+        Pedido pedidoSalvo = pedidoRepository.save(pedido);
+
+        servicoEstoque.descontarEstoque(pedidoSalvo);
+
+        return pedidoSalvo;
     }
 
     @Transactional
     public Pedido atualizar(Long id, Pedido pedido) {
 
         Pedido existente = buscarPorId(id);
-
-        existente.setNomeCliente(pedido.getNomeCliente());
-        existente.setCpf(pedido.getCpf());
-        existente.setFormaPagamento(pedido.getFormaPagamento());
-        existente.setTipoConsumo(pedido.getTipoConsumo());
 
         List<ItemPedido> novosItens = pedido.getItens() == null
                 ? new ArrayList<>()
@@ -106,6 +108,13 @@ public class ServicoPedidos {
             throw new DadosInvalidosException(
                     "O pedido precisa ter pelo menos um produto");
         }
+
+        servicoEstoque.estornarEstoque(id);
+
+        existente.setNomeCliente(pedido.getNomeCliente());
+        existente.setCpf(pedido.getCpf());
+        existente.setFormaPagamento(pedido.getFormaPagamento());
+        existente.setTipoConsumo(pedido.getTipoConsumo());
 
         existente.getItens().clear();
 
@@ -143,11 +152,20 @@ public class ServicoPedidos {
 
         existente.setValorTotal(total);
 
-        return pedidoRepository.save(existente);
+        Pedido pedidoSalvo = pedidoRepository.save(existente);
+
+        servicoEstoque.descontarEstoque(pedidoSalvo);
+
+        return pedidoSalvo;
     }
 
+    @Transactional
     public void excluir(Long id) {
+
         Pedido pedido = buscarPorId(id);
+
+        servicoEstoque.estornarEstoque(id);
+
         pedidoRepository.delete(pedido);
     }
 }

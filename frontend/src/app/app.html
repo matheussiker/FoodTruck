@@ -1,6 +1,113 @@
 <app-header></app-header>
 
-<app-menu></app-menu>
+<div class="container-fluid py-3">
+  <nav class="d-flex gap-2 mb-3">
+    <button
+      type="button"
+      class="btn"
+      [class.btn-dark]="telaAtiva === 'cardapio'"
+      [class.btn-outline-dark]="telaAtiva !== 'cardapio'"
+      (click)="selecionarTela('cardapio')"
+    >
+      Cardápio
+    </button>
+
+    <button
+      type="button"
+      class="btn"
+      [class.btn-dark]="telaAtiva === 'estoque'"
+      [class.btn-outline-dark]="telaAtiva !== 'estoque'"
+      (click)="selecionarTela('estoque')"
+    >
+      Estoque
+    </button>
+  </nav>
+</div>
+
+@if (telaAtiva === 'cardapio') {
+  <app-menu></app-menu>
+}
+
+@if (telaAtiva === 'estoque') {
+  <main class="painel-alertas">
+
+    <div class="painel-alertas-cabecalho">
+      <div>
+        <h2>Alertas de estoque</h2>
+        <p>Acompanhe os ingredientes que precisam de reposição.</p>
+      </div>
+
+      <div class="contador-alertas">
+        {{ foodTruck.alertasPendentes().length }} pendente(s)
+      </div>
+    </div>
+
+    @if (foodTruck.alertas().length === 0) {
+      <div class="alertas-vazios">
+        <h3>Nenhum alerta registrado</h3>
+        <p>Quando algum ingrediente atingir o estoque mínimo, ele aparecerá aqui.</p>
+      </div>
+    } @else {
+      <div class="lista-alertas">
+        @for (alerta of foodTruck.alertas(); track alerta.id) {
+          <article
+            class="alerta-item"
+            [class.alerta-visualizado]="alerta.visualizado"
+          >
+            <div class="alerta-informacoes">
+              <div class="alerta-titulo">
+                <h3>{{ alerta.ingredienteNome }}</h3>
+
+                @if (!alerta.visualizado) {
+                  <span class="alerta-status">Pendente</span>
+                } @else {
+                  <span class="alerta-status visualizado">Visualizado</span>
+                }
+              </div>
+
+              <p>{{ alerta.mensagem }}</p>
+
+              <div class="alerta-quantidades">
+                <span>
+                  Disponível:
+                  <strong>{{ alerta.quantidadeDisponivel }}</strong>
+                </span>
+
+                <span>
+                  Estoque mínimo:
+                  <strong>{{ alerta.estoqueMinimo }}</strong>
+                </span>
+              </div>
+
+              <small>{{ alerta.dataCriacao | date:'dd/MM/yyyy HH:mm' }}</small>
+            </div>
+
+            @if (!alerta.visualizado) {
+              <button
+                type="button"
+                class="botao-visualizado"
+                (click)="foodTruck.marcarAlertaVisualizado(alerta.id)"
+              >
+                Marcar como visualizado
+              </button>
+            }
+          </article>
+        }
+      </div>
+    }
+
+    <button
+      type="button"
+      class="botao-atualizar-alertas"
+      (click)="foodTruck.carregarAlertas()"
+    >
+      Atualizar alertas
+    </button>
+
+  </main>
+
+  <app-estoque></app-estoque>
+}
 
 <app-cart-modal></app-cart-modal>
 

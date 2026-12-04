@@ -1,0 +1,70 @@
+.estoque-container {
+    max-width: 1400px;
+    margin: 20px auto;
+    color: #222;
+}
+
+.estoque-container h2,
+.estoque-container h3 {
+    color: #02011b;
+}
+
+.estoque-container .card {
+    border: 1px solid #ddd;
+    border-radius: 12px;
+}
+
+.estoque-container .form-label {
+    font-weight: 600;
+    color: #444;
+}
+
+.estoque-container .form-control:focus,
+.estoque-container .form-select:focus {
+    border-color: #02011b;
+    box-shadow: 0 0 0 0.2rem rgba(2, 1, 27, 0.12);
+}
+
+.estoque-container .btn-dark {
+    background-color: #02011b;
+    border-color: #02011b;
+}
+
+.estoque-container .btn-dark:hover {
+    background-color: #15142d;
+    border-color: #15142d;
+}
+
+.estoque-container .nav-tabs .nav-link {
+    color: #555;
+}
+
+.estoque-container .nav-tabs .nav-link.active {
+    color: #02011b;
+    font-weight: 600;
+    border-bottom-color: #fff;
+}
+
+.estoque-container .table {
+    white-space: nowrap;
+}
+
+.estoque-container .table th {
+    color: #02011b;
+    font-weight: 600;
+}
+
+@media (max-width: 576px) {
+    .estoque-container {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .estoque-container .card-body {
+        padding: 15px;
+    }
+
+    .estoque-container .table {
+        font-size: 13px;
+    }
+}
